@@ -1,0 +1,19 @@
+<dialog class="player" id="player" aria-label="Lecture vidéo">
+  <div class="player__wrap">
+    <button type="button" class="close" data-close aria-label="Fermer">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
+    </button>
+    <div class="player__frame">
+      <iframe
+        title="Vidéo"
+        src="about:blank"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="player__bar">
+      <p class="player__title" data-player-heading></p>
+      <a class="player__out" data-player-out href="#" target="_blank" rel="noopener">Ouvrir ailleurs ↗</a>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,14 @@
+---
+/** Page introuvable. */
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { asset } from '../lib/fil';
+---
+
+<Base title={`Page introuvable · ${site.name}`}>
+  <main class="lost">
+    <h1 class="lost__title">Édition introuvable</h1>
+    <p class="lead-text">Cette page n'a jamais été imprimée, ou elle a été retirée des kiosques. Le reste de la gazette vous attend.</p>
+    <div class="actions"><a class="btn btn--ink" href={asset('')}>Retour à la une</a></div>
+  </main>
+</Base>

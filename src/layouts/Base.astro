@@ -1,0 +1,56 @@
+---
+import '@fontsource/unifrakturmaguntia/400.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '../styles/main.css';
+import { site } from '../data/site';
+import { asset } from '../lib/fil';
+
+interface Props {
+  title?: string;
+  /** true : la page d'accueil, où le journal arrive en tournoyant. */
+  home?: boolean;
+}
+
+const { title = site.title, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(asset('images/hero.jpg'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <meta name="theme-color" content="#E8E7E3" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      home && (
+        <script is:inline>
+          (function () {
+            var h = document.documentElement;
+            if (location.hash || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+            h.classList.add('spin');
+            setTimeout(function () { h.classList.remove('spin'); }, 4000);
+          })();
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

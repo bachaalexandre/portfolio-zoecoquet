@@ -1,0 +1,17 @@
+# dépendances
+node_modules/
+
+# build
+dist/
+.astro/
+
+# logs
+npm-debug.log*
+
+# environnement
+.env
+.env.*
+
+# systèmes
+.DS_Store
+Thumbs.db

@@ -1,0 +1,424 @@
+---
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Player from '../components/Player.astro';
+import { site, rubriques } from '../data/site';
+import { parisien, summer, mags } from '../data/articles';
+import { youtube, reels, youtubeEmbed, youtubeLink, youtubeThumb, reelEmbed, reelLink } from '../data/videos';
+import { series } from '../data/photos';
+import { experiences, education, skills, jobs, interests } from '../data/cv';
+import { asset } from '../lib/fil';
+import { summerPages } from '../lib/mag';
+
+const featured = parisien.items.filter((a) => a.featured);
+const [lead, ...seconds] = featured;
+const printed = parisien.items.filter((a) => a.print).length;
+
+const morel = youtube.find((v) => v.featured) ?? youtube[0];
+const others = youtube.filter((v) => v !== morel);
+
+const conf = series.find((s) => s.id === 'photos-conferences')!;
+const street = series.filter((s) => s.id !== 'photos-conferences');
+const lbItems = (s: (typeof series)[number]) =>
+  s.photos.map((p) => ({ src: asset(p.src), alt: p.alt, cap: p.cap, meta: s.meta }));
+const magItems = mags.map((m) => ({ src: asset(m.src), alt: m.alt, cap: m.cap, meta: 'CS Mag' }));
+
+const edition = 'Novembre 2026';
+const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
+---
+
+<Base home>
+  <a class="skip" href="#presentation">Aller au contenu</a>
+
+  <!-- La barre compacte : elle descend quand le grand titre sort de l'écran -->
+  <div class="bar" data-bar>
+    <a class="bar__title" href="#presentation">Le portfolio</a>
+    <nav aria-label="Sommaire (barre compacte)">
+      <ul class="bar__nav">
+        {rubriques.map((r) => <li><a href={`#${r.id}`} data-nav={r.id}>{r.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bar__cv" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">CV</a>
+  </div>
+
+  <div class="paper" data-paper>
+    <!-- ============ LE GRAND TITRE ============ -->
+    <header class="mast" data-mast>
+      <p class="mast__top"><span>Portfolio de journalisme</span></p>
+      <h1 class="mast__title">
+        <span class="orn" aria-hidden="true">❦</span>
+        <span class="mast__words">Le portfolio<span class="sr"> de Zoé Coquet</span></span>
+        <span class="orn orn--r" aria-hidden="true">❦</span>
+      </h1>
+      <nav class="sommaire" aria-label="Sommaire">
+        <ul>
+          {rubriques.map((r) => <li><a href={`#${r.id}`} data-nav={r.id}>{r.label}</a></li>)}
+        </ul>
+      </nav>
+    </header>
+
+    <div class="band" aria-hidden="true" data-band>
+      <div class="band__track">{[0, 1].map(() => ticker.map((t) => <span>{t}</span>))}</div>
+    </div>
+
+    <main>
+      <!-- ============ 01 · PRÉSENTATION ============ -->
+      <section id="presentation" class="page" data-page="presentation">
+        <div class="pres">
+          <figure class="pres__photo">
+            <img src={asset('images/hero.jpg')} alt="Zoé Coquet photographiant avec un appareil reflex" />
+          </figure>
+          <div class="pres__text">
+            <h2 class="headline">Une étudiante qui veut devenir journaliste depuis ses 7 ans</h2>
+            <p class="col-text">
+              Ce métier l'a toujours passionnée. Après des stages à France 3, à FranceInfo, chez EIC à Montréal et au service
+              international du Parisien, elle prépare les concours des écoles de journalisme, en alternance. Sérieuse,
+              déterminée, autonome : découvrez son parcours dans cette édition spéciale.
+            </p>
+            <div class="actions">
+              <a class="btn btn--ink" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV</a>
+              <a class="btn btn--line" href="#contact">La contacter</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="who">
+          <img class="who__portrait" src={asset('images/portrait.jpg')} alt="Portrait de Zoé Coquet souriante" loading="lazy" />
+          <div>
+            <h3 class="who__title">Qui est-elle&nbsp;?</h3>
+            <p class="col-text">
+              Zoé Coquet est en licence de science politique à l'université Paris 8. Elle a pour ambition d'intégrer une école de
+              journalisme reconnue par la profession à la fin de sa licence. Tout au long de ses études, elle a développé ses
+              compétences grâce à ses activités associatives et à ses stages.
+            </p>
+          </div>
+        </div>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>01</b></p>
+      </section>
+
+      <!-- ============ 02 · À LA UNE : LE PARISIEN ============ -->
+      <section id="une" class="page" data-page="une">
+        <h2 class="rubrique">À la une</h2>
+        <p class="subhead">Stage au service international du <b>Parisien</b> · septembre à octobre 2026</p>
+        <p class="lead-text">Sept articles publiés pendant son stage, dont {printed} dans l'édition papier : Proche-Orient, ONU, Asie, Québec.</p>
+
+        <div class="columns">
+          {
+            lead && (
+              <a class="story story--lead" href={lead.url} target="_blank" rel="noopener">
+                <span class="story__date">Le Parisien · {lead.date}</span>
+                <span class="story__title">{lead.title}</span>
+                <span class="story__chapo">{lead.chapo}</span>
+                {lead.print && <span class="tag">{lead.print}</span>}
+                <span class="story__go">Lire l'article ↗</span>
+              </a>
+            )
+          }
+          {
+            seconds.map((a) => (
+              <a class="story" href={a.url} target="_blank" rel="noopener">
+                <span class="story__date">Le Parisien · {a.date}</span>
+                <span class="story__title">{a.title}</span>
+                <span class="story__chapo">{a.chapo}</span>
+                {a.print && <span class="tag">{a.print}</span>}
+                <span class="story__go">Lire l'article ↗</span>
+              </a>
+            ))
+          }
+        </div>
+        <div class="more-row">
+          <button type="button" class="btn btn--ink" data-open="all-articles">Les 7 articles</button>
+        </div>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>02</b></p>
+      </section>
+
+      <!-- ============ 03 · EXPÉRIENCES ASSOCIATIVES ============ -->
+      <section id="associatif" class="page" data-page="associatif">
+        <h2 class="rubrique">Expériences associatives</h2>
+        <p class="subhead">Le média étudiant <b>CSactu</b> · 2024-2026</p>
+
+        <div class="grid2">
+          <!-- La Coloc' -->
+          <article class="block">
+            <h3 class="block__title">Journaliste, équipe audiovisuelle</h3>
+            <p class="block__date">Janvier à septembre 2025</p>
+            <blockquote class="quote">
+              « J'ai notamment fait du mailing pour la préparation de notre émission YouTube, La Coloc'. Avec ma collègue, nous
+              préparions les interventions des invités. »
+            </blockquote>
+            <button
+              type="button"
+              class="video"
+              data-player={youtubeEmbed(morel.id)}
+              data-player-link={youtubeLink(morel.id)}
+              data-player-title={`${morel.num} · ${morel.title}`}
+            >
+              <span class="video__img photo">
+                <img src={youtubeThumb(morel.id)} alt={`Miniature de ${morel.num}`} loading="lazy" />
+                <span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M5 3v12l10-6z" fill="currentColor"></path></svg></span>
+              </span>
+              <span class="video__cap"><b>{morel.num}</b> · {morel.title}{morel.guest && <em> · {morel.guest}</em>}</span>
+            </button>
+            <button type="button" class="link-btn" data-expand="more-videos" aria-expanded="false" aria-controls="more-videos">
+              Les {others.length} autres émissions
+            </button>
+            <div class="expand" id="more-videos" hidden>
+              <div class="mini-videos">
+                {
+                  others.map((v) => (
+                    <button type="button" class="video video--sm" data-player={youtubeEmbed(v.id)} data-player-link={youtubeLink(v.id)} data-player-title={`${v.num} · ${v.title}`}>
+                      <span class="video__img photo">
+                        <img src={youtubeThumb(v.id)} alt={`Miniature de ${v.num}`} loading="lazy" />
+                        <span class="play play--sm" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 18 18"><path d="M5 3v12l10-6z" fill="currentColor"></path></svg></span>
+                      </span>
+                      <span class="video__cap"><b>{v.num}</b> · {v.title}</span>
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+          </article>
+
+          <!-- Le CS Mag -->
+          <article class="block">
+            <h3 class="block__title">Journaliste, équipe création du Magazine</h3>
+            <p class="block__date">Janvier à septembre 2025</p>
+            <blockquote class="quote">
+              « J'ai principalement fait de la mise en page d'articles. J'ai créé les rubriques “Les dates du mois” et “L'agenda
+              politique, culturel et littéraire”. Notre gros projet de l'année a été le Mag édition Summer. »
+            </blockquote>
+            <div class="mags">
+              <button type="button" class="mag" data-lb-open="mags" data-lb-index="0" aria-label="Voir le CS Mag de mars 2025">
+                <img src={asset(mags[0].src)} alt="" loading="lazy" /><span>Mars</span>
+              </button>
+              <button type="button" class="mag" data-lb-open="mags" data-lb-index="1" aria-label="Voir le CS Mag de juin 2025">
+                <img src={asset(mags[1].src)} alt="" loading="lazy" /><span>Juin</span>
+              </button>
+              <button type="button" class="mag mag--big" data-lb-open="summer" data-lb-index="0" aria-label={`Feuilleter le Mag édition Summer, ${summer.pages} pages`}>
+                <img src={asset(summer.cover)} alt="" loading="lazy" /><span>Summer · feuilleter</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Directrice du pôle -->
+          <article class="block block--boxed">
+            <h3 class="block__title">Directrice du pôle information-communication</h3>
+            <p class="block__date">2026</p>
+            <p class="col-text">Promue à la tête du pôle, elle dirige l'équipe de journalistes du média :</p>
+            <ul class="tasks">
+              <li>Gestion de l'équipe de journalistes</li>
+              <li>Animation des réunions</li>
+              <li>Gestion des réseaux sociaux</li>
+              <li>Mise en avant des articles</li>
+              <li>Création de contenu, politique et culturel</li>
+            </ul>
+            <button type="button" class="link-btn" data-player={reelEmbed(reels.csactu.id)} data-player-link={reelLink(reels.csactu.id)} data-player-title="Reel pour CSactu" data-player-format="tall">
+              Voir un reel publié pour CSactu
+            </button>
+          </article>
+
+          <!-- Photographe du pôle conférence -->
+          <article class="block">
+            <h3 class="block__title">Photographe du pôle conférence</h3>
+            <p class="block__date">Raphaël Glucksmann, mars 2025 · Rachida Dati, novembre 2025</p>
+            <div class="pair">
+              <button type="button" class="photo-btn" data-lb-open={conf.id} data-lb-index="0" aria-label="Voir la photo avec Raphaël Glucksmann">
+                <span class="photo"><img src={asset(conf.photos[0].src)} alt="" loading="lazy" /></span>
+              </button>
+              <button type="button" class="photo-btn" data-lb-open={conf.id} data-lb-index="4" aria-label="Voir la photo de la conférence de Rachida Dati">
+                <span class="photo"><img src={asset(conf.photos[4].src)} alt="" loading="lazy" /></span>
+              </button>
+            </div>
+            <button type="button" class="link-btn" data-lb-open={conf.id} data-lb-index="0">Les {conf.photos.length} photos des conférences</button>
+          </article>
+        </div>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>03</b></p>
+      </section>
+
+      <!-- ============ 04 · STAGES ============ -->
+      <section id="stages" class="page" data-page="stages">
+        <h2 class="rubrique">Stages</h2>
+        <ol class="chrono">
+          <li class="chrono__item">
+            <p class="chrono__date">Juin 2022</p>
+            <div>
+              <h3 class="block__title">Stage d'observation chez France 3 TV Bourgogne</h3>
+              <p class="col-text">Pas de production, mais une initiation au montage vidéo et la participation à la création d'un reportage.</p>
+            </div>
+          </li>
+          <li class="chrono__item chrono__item--img">
+            <p class="chrono__date">Avril 2024</p>
+            <div>
+              <h3 class="block__title">Stage d'observation à FranceInfo, à la Maison de la radio</h3>
+              <p class="col-text">
+                Initiation au montage audio et à la rédaction de dépêches. Participation à un Conseil des ministres et travail sur
+                le terrain avec un journaliste politique.
+              </p>
+            </div>
+            <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
+          </li>
+          <li class="chrono__item chrono__item--img">
+            <p class="chrono__date">Mai à août 2026</p>
+            <div>
+              <h3 class="block__title">Journaliste chez EIC, à Montréal</h3>
+              <blockquote class="quote quote--sm">
+                « Je souhaitais avoir une première expérience professionnelle à l'international et mon choix s'est porté sur le
+                Canada. »
+              </blockquote>
+              <p class="col-text">Des sujets construits de A à Z : interviews, tournage, montage et publication des vidéos.</p>
+              <button type="button" class="link-btn" data-player={reelEmbed(reels.eic.id)} data-player-link={reelLink(reels.eic.id)} data-player-title="Micro-trottoir aux Alouettes, EIC Montréal, 2026" data-player-format="tall">
+                Voir le micro-trottoir aux Alouettes
+              </button>
+            </div>
+            <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
+          </li>
+          <li class="chrono__item">
+            <p class="chrono__date">Sept. à oct. 2026</p>
+            <div>
+              <h3 class="block__title">Stagiaire au service international du Parisien</h3>
+              <p class="col-text">Sept articles publiés, dont quatre dans l'édition papier. <a href="#une">Les lire à la une</a></p>
+            </div>
+          </li>
+          <li class="chrono__item chrono__item--next">
+            <p class="chrono__date">Janvier 2027</p>
+            <div>
+              <p class="next">À venir…</p>
+              <h3 class="block__title">Stage au service politique de Public Sénat</h3>
+              <p class="col-text">Un stage pratique en télévision, en pleine période présidentielle.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>04</b></p>
+      </section>
+
+      <!-- ============ 05 · EXPÉRIENCES PERSONNELLES ============ -->
+      <section id="photographie" class="page" data-page="photographie">
+        <h2 class="rubrique">Expériences personnelles</h2>
+        <p class="subhead">Photographe autodidacte</p>
+        {
+          street.map((s) => (
+            <article class="serie">
+              <div class="serie__head">
+                <h3 class="block__title">{s.title}</h3>
+                <p class="block__date">{s.sub}</p>
+              </div>
+              <div class="serie__strip">
+                {s.photos.slice(0, 3).map((p, i) => (
+                  <button type="button" class="photo-btn" data-lb-open={s.id} data-lb-index={String(i)} aria-label={`Voir la photo : ${p.cap}`}>
+                    <span class="photo"><img src={asset(p.src)} alt="" loading="lazy" /></span>
+                    <span class="photo-btn__cap">{p.cap}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" class="btn btn--line" data-lb-open={s.id} data-lb-index="0">Les {s.photos.length} photos</button>
+            </article>
+          ))
+        }
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>05</b></p>
+      </section>
+
+      <!-- ============ 06 · COORDONNÉES ============ -->
+      <section id="contact" class="page" data-page="contact">
+        <h2 class="rubrique">Coordonnées</h2>
+        <div class="contact">
+          <div>
+            <p class="contact__label">Écrire</p>
+            <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+            <p class="contact__label">Instagram pro</p>
+            <a class="contact__insta" href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a>
+            <div class="actions">
+              <a class="btn btn--ink" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV</a>
+              <button type="button" class="btn btn--line" data-open="full-cv">Le CV complet</button>
+            </div>
+          </div>
+          <div class="contact__box">
+            <h3 class="who__title">Formation</h3>
+            <ul class="plain">{education.slice(0, 3).map((e) => <li>{e.title} <em>{e.date}</em></li>)}</ul>
+          </div>
+        </div>
+        <p class="end">Fin de l'édition spéciale</p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>06</b></p>
+      </section>
+    </main>
+  </div>
+
+  {series.map((s) => <script type="application/json" data-lb-group={s.id} set:html={JSON.stringify(lbItems(s))} />)}
+  <script type="application/json" data-lb-group="mags" set:html={JSON.stringify(magItems)} />
+  <script type="application/json" data-lb-group="summer" set:html={JSON.stringify(summerPages())} />
+
+  <!-- ============ Les détails, à la demande ============ -->
+  <dialog class="sheet" id="all-articles" aria-labelledby="all-articles-title">
+    <div class="sheet__in">
+      <button type="button" class="close" data-close aria-label="Fermer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
+      </button>
+      <h2 class="sheet__title" id="all-articles-title">Les 7 articles au Parisien</h2>
+      <ol class="list">
+        {
+          parisien.items.map((a) => (
+            <li>
+              <a href={a.url} target="_blank" rel="noopener">
+                <span class="list__date">{a.date}</span>
+                <span class="list__title">{a.title}</span>
+                <span class="list__chapo">{a.chapo}</span>
+                <span class="list__by">
+                  {a.byline}
+                  {a.print && <span class="tag tag--sm">Édition papier</span>}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="full-cv" aria-labelledby="full-cv-title">
+    <div class="sheet__in">
+      <button type="button" class="close" data-close aria-label="Fermer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
+      </button>
+      <h2 class="sheet__title" id="full-cv-title">Le CV complet</h2>
+      <h3 class="sheet__h">Expériences journalistiques</h3>
+      <ol class="cv">
+        {
+          experiences.map((x) => (
+            <li>
+              <span class="cv__date">{x.date}</span>
+              <span class="cv__org">{x.org}</span>
+              <span class="cv__role">{x.role}</span>
+              <span class="cv__text">{x.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <h3 class="sheet__h">Parcours académique</h3>
+      <ol class="cv cv--compact">{education.map((e) => <li><span class="cv__date">{e.date}</span><span class="cv__org">{e.title}</span></li>)}</ol>
+      <h3 class="sheet__h">Compétences</h3>
+      <dl class="skills">
+        {
+          skills.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.items.join(' · ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3 class="sheet__h">À côté des études</h3>
+      <ol class="cv cv--compact">{jobs.map((j) => <li><span class="cv__date">{j.date}</span><span class="cv__org">{j.title}</span></li>)}</ol>
+      <h3 class="sheet__h">Centres d'intérêt</h3>
+      <p class="sheet__p">{interests}</p>
+      <div class="actions">
+        <a class="btn btn--ink" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV (PDF)</a>
+      </div>
+    </div>
+  </dialog>
+
+  <Lightbox />
+  <Player />
+</Base>
+
+<script>
+  import '../scripts/main.ts';
+</script>
