@@ -1,7 +1,7 @@
 /** Informations générales et coordonnées. */
 export const site = {
   name: 'Zoé Coquet',
-  title: 'Zoé Coquet · Portfolio',
+  title: 'Zoé Coquet',
   description:
     'Portfolio de Zoé Coquet, étudiante en science politique (Paris 8) en préparation aux concours des écoles de journalisme : articles, vidéos, photographies et parcours.',
   email: 'c.coquetlampre@gmail.com',

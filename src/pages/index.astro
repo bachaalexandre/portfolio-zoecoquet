@@ -32,7 +32,7 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
 
   <!-- La barre compacte : elle descend quand le grand titre sort de l'écran -->
   <div class="bar" data-bar>
-    <a class="bar__title" href="#presentation">Le portfolio</a>
+    <a class="bar__title" href="#presentation">Zoé Coquet</a>
     <nav aria-label="Sommaire (barre compacte)">
       <ul class="bar__nav">
         {rubriques.map((r) => <li><a href={`#${r.id}`} data-nav={r.id}>{r.label}</a></li>)}
@@ -47,7 +47,7 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
       <p class="mast__top"><span>Portfolio de journalisme</span></p>
       <h1 class="mast__title">
         <span class="orn" aria-hidden="true">❦</span>
-        <span class="mast__words">Le portfolio<span class="sr"> de Zoé Coquet</span></span>
+        <span class="mast__words">Zoé Coquet</span>
         <span class="orn orn--r" aria-hidden="true">❦</span>
       </h1>
       <nav class="sommaire" aria-label="Sommaire">
