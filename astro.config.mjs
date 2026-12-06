@@ -1,8 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-// Publication prévue sur GitHub Pages : https://bachaalexandre.github.io/portfolio-zoecoquet/
-// Avec un nom de domaine personnalisé : remplacer `site` par le domaine et supprimer `base`.
+// Publié sur GitHub Pages avec le nom de domaine https://zoecoquet.me (servi à la racine, sans `base`).
 export default defineConfig({
-  site: 'https://bachaalexandre.github.io',
-  base: '/portfolio-zoecoquet',
+  site: 'https://zoecoquet.me',
 });
