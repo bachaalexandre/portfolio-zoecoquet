@@ -25,6 +25,7 @@ const magItems = mags.map((m) => ({ src: asset(m.src), alt: m.alt, cap: m.cap, m
 
 const edition = 'Novembre 2026';
 const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
+const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 ---
 
 <Base home>
@@ -44,12 +45,27 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
   <div class="paper" data-paper>
     <!-- ============ LE GRAND TITRE ============ -->
     <header class="mast" data-mast>
-      <p class="mast__top"><span>Portfolio de journalisme</span></p>
-      <h1 class="mast__title">
-        <span class="orn" aria-hidden="true">❦</span>
-        <span class="mast__words">Zoé Coquet</span>
-        <span class="orn orn--r" aria-hidden="true">❦</span>
-      </h1>
+      <!-- La date du jour, comme en tête d'un quotidien (mise à jour dans le navigateur à chaque visite) -->
+      <p class="mast__top"><time data-today>{today}</time></p>
+      <script is:inline>
+        (function () {
+          var el = document.querySelector('[data-today]');
+          if (!el) return;
+          var d = new Date();
+          el.textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          el.setAttribute('datetime', d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+        })();
+      </script>
+      <!-- Les « oreilles » : les deux encadrés de part et d'autre du titre, comme sur la une d'un quotidien -->
+      <div class="mast__head">
+        <p class="ear ear--l"><b>Nº&nbsp;1</b><span>Édition unique</span><span>Paris, {edition.toLowerCase()}</span></p>
+        <h1 class="mast__title">
+          <span class="orn" aria-hidden="true">❦</span>
+          <span class="mast__words">Zoé Coquet</span>
+          <span class="orn orn--r" aria-hidden="true">❦</span>
+        </h1>
+        <p class="ear ear--r"><span>Prix</span><b>Un entretien</b><span>Spécial concours</span></p>
+      </div>
       <nav class="sommaire" aria-label="Sommaire">
         <ul>
           {rubriques.map((r) => <li><a href={`#${r.id}`} data-nav={r.id}>{r.label}</a></li>)}
@@ -66,7 +82,8 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
       <section id="presentation" class="page" data-page="presentation">
         <div class="pres">
           <figure class="pres__photo">
-            <img src={asset('images/hero.jpg')} alt="Zoé Coquet photographiant avec un appareil reflex" />
+            <span class="halftone"><img src={asset('images/hero.jpg')} alt="Zoé Coquet photographiant avec un appareil reflex" /></span>
+            <figcaption>Zoé Coquet, appareil en main : la photographie l'accompagne sur chaque reportage.</figcaption>
           </figure>
           <div class="pres__text">
             <h2 class="headline">Une étudiante qui veut devenir journaliste depuis ses 7 ans</h2>
@@ -98,7 +115,7 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
 
       <!-- ============ 02 · À LA UNE : LE PARISIEN ============ -->
       <section id="une" class="page" data-page="une">
-        <h2 class="rubrique">À la une</h2>
+        <h2 class="rubrique"><span class="hl">À la une</span></h2>
         <p class="subhead">Stage au service international du <b>Parisien</b> · septembre à octobre 2026</p>
         <p class="lead-text">Sept articles publiés pendant son stage, dont {printed} dans l'édition papier : Proche-Orient, ONU, Asie, Québec.</p>
 
@@ -132,9 +149,65 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
         <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>02</b></p>
       </section>
 
-      <!-- ============ 03 · EXPÉRIENCES ASSOCIATIVES ============ -->
+      <!-- ============ 03 · STAGES ============ -->
+      <section id="stages" class="page" data-page="stages">
+        <h2 class="rubrique"><span class="hl">Stages</span></h2>
+        <ol class="chrono">
+          <li class="chrono__item">
+            <p class="chrono__date">Juin 2022</p>
+            <div>
+              <h3 class="block__title">Stage d'observation chez France 3 TV Bourgogne</h3>
+              <p class="col-text">Pas de production, mais une initiation au montage vidéo et la participation à la création d'un reportage.</p>
+            </div>
+          </li>
+          <li class="chrono__item chrono__item--img">
+            <p class="chrono__date">Avril 2024</p>
+            <div>
+              <h3 class="block__title">Stage d'observation à FranceInfo, à la Maison de la radio</h3>
+              <p class="col-text">
+                Initiation au montage audio et à la rédaction de dépêches. Participation à un Conseil des ministres et travail sur
+                le terrain avec un journaliste politique.
+              </p>
+            </div>
+            <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
+          </li>
+          <li class="chrono__item chrono__item--img">
+            <p class="chrono__date">Mai à août 2026</p>
+            <div>
+              <h3 class="block__title">Journaliste chez EIC, à Montréal</h3>
+              <blockquote class="quote quote--sm">
+                « Je souhaitais avoir une première expérience professionnelle à l'international et mon choix s'est porté sur le
+                Canada. »
+              </blockquote>
+              <p class="col-text">Des sujets construits de A à Z : interviews, tournage, montage et publication des vidéos.</p>
+              <button type="button" class="link-btn" data-player={reelEmbed(reels.eic.id)} data-player-link={reelLink(reels.eic.id)} data-player-title="Micro-trottoir aux Alouettes, EIC Montréal, 2026" data-player-format="tall">
+                Voir le micro-trottoir aux Alouettes
+              </button>
+            </div>
+            <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
+          </li>
+          <li class="chrono__item">
+            <p class="chrono__date">Sept. à oct. 2026</p>
+            <div>
+              <h3 class="block__title">Stagiaire au service international du Parisien</h3>
+              <p class="col-text">Sept articles publiés, dont quatre dans l'édition papier. <a href="#une">Les lire à la une</a></p>
+            </div>
+          </li>
+          <li class="chrono__item chrono__item--next">
+            <p class="chrono__date">Janvier 2027</p>
+            <div>
+              <p class="next">À venir…</p>
+              <h3 class="block__title">Stage au service politique de Public Sénat</h3>
+              <p class="col-text">Un stage pratique en télévision, en pleine période présidentielle.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>03</b></p>
+      </section>
+
+      <!-- ============ 04 · EXPÉRIENCES ASSOCIATIVES ============ -->
       <section id="associatif" class="page" data-page="associatif">
-        <h2 class="rubrique">Expériences associatives</h2>
+        <h2 class="rubrique"><span class="hl">Expériences associatives</span></h2>
         <p class="subhead">Le média étudiant <b>CSactu</b> · 2024-2026</p>
 
         <div class="grid2">
@@ -232,69 +305,13 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
             <button type="button" class="link-btn" data-lb-open={conf.id} data-lb-index="0">Les {conf.photos.length} photos des conférences</button>
           </article>
         </div>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>03</b></p>
-      </section>
-
-      <!-- ============ 04 · STAGES ============ -->
-      <section id="stages" class="page" data-page="stages">
-        <h2 class="rubrique">Stages</h2>
-        <ol class="chrono">
-          <li class="chrono__item">
-            <p class="chrono__date">Juin 2022</p>
-            <div>
-              <h3 class="block__title">Stage d'observation chez France 3 TV Bourgogne</h3>
-              <p class="col-text">Pas de production, mais une initiation au montage vidéo et la participation à la création d'un reportage.</p>
-            </div>
-          </li>
-          <li class="chrono__item chrono__item--img">
-            <p class="chrono__date">Avril 2024</p>
-            <div>
-              <h3 class="block__title">Stage d'observation à FranceInfo, à la Maison de la radio</h3>
-              <p class="col-text">
-                Initiation au montage audio et à la rédaction de dépêches. Participation à un Conseil des ministres et travail sur
-                le terrain avec un journaliste politique.
-              </p>
-            </div>
-            <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
-          </li>
-          <li class="chrono__item chrono__item--img">
-            <p class="chrono__date">Mai à août 2026</p>
-            <div>
-              <h3 class="block__title">Journaliste chez EIC, à Montréal</h3>
-              <blockquote class="quote quote--sm">
-                « Je souhaitais avoir une première expérience professionnelle à l'international et mon choix s'est porté sur le
-                Canada. »
-              </blockquote>
-              <p class="col-text">Des sujets construits de A à Z : interviews, tournage, montage et publication des vidéos.</p>
-              <button type="button" class="link-btn" data-player={reelEmbed(reels.eic.id)} data-player-link={reelLink(reels.eic.id)} data-player-title="Micro-trottoir aux Alouettes, EIC Montréal, 2026" data-player-format="tall">
-                Voir le micro-trottoir aux Alouettes
-              </button>
-            </div>
-            <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
-          </li>
-          <li class="chrono__item">
-            <p class="chrono__date">Sept. à oct. 2026</p>
-            <div>
-              <h3 class="block__title">Stagiaire au service international du Parisien</h3>
-              <p class="col-text">Sept articles publiés, dont quatre dans l'édition papier. <a href="#une">Les lire à la une</a></p>
-            </div>
-          </li>
-          <li class="chrono__item chrono__item--next">
-            <p class="chrono__date">Janvier 2027</p>
-            <div>
-              <p class="next">À venir…</p>
-              <h3 class="block__title">Stage au service politique de Public Sénat</h3>
-              <p class="col-text">Un stage pratique en télévision, en pleine période présidentielle.</p>
-            </div>
-          </li>
-        </ol>
         <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>04</b></p>
       </section>
 
       <!-- ============ 05 · EXPÉRIENCES PERSONNELLES ============ -->
       <section id="photographie" class="page" data-page="photographie">
-        <h2 class="rubrique">Expériences personnelles</h2>
-        <p class="subhead">Photographe autodidacte</p>
+        <h2 class="rubrique"><span class="hl">Photographe autodidacte</span></h2>
+        <p class="subhead">Expériences personnelles</p>
         {
           street.map((s) => (
             <article class="serie">
@@ -319,7 +336,7 @@ const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
 
       <!-- ============ 06 · COORDONNÉES ============ -->
       <section id="contact" class="page" data-page="contact">
-        <h2 class="rubrique">Coordonnées</h2>
+        <h2 class="rubrique"><span class="hl">Coordonnées</span></h2>
         <div class="contact">
           <div>
             <p class="contact__label">Écrire</p>

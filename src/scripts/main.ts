@@ -1,7 +1,7 @@
 /**
  * La Gazette : le comportement du portfolio.
  *  - Lenis : défilement doux, synchronisé avec GSAP ScrollTrigger ;
- *  - l'ouverture : le journal arrive en tournoyant puis se pose ;
+ *  - l'ouverture : la une « sort des presses » (filets qui s'étirent, titre qui passe du flou à l'encre nette) ;
  *  - la barre compacte descend quand le grand titre sort de l'écran, le sommaire suit la rubrique lue ;
  *  - le bandeau « Édition spéciale » accélère avec la lecture ;
  *  - les photos passent du noir et blanc à la couleur en arrivant à l'écran ;
@@ -87,26 +87,42 @@ mm.add('(prefers-reduced-motion: reduce)', () => {
 
 grain();
 
-/** L'ouverture : le journal arrive en tournoyant et se pose, comme dans les vieux films. */
+/**
+ * L'ouverture : la une « sort des presses ». Les filets s'étirent depuis le centre, le titre passe du flou
+ * à l'encre nette, les encadrés et le sommaire se posent, le bandeau défile, puis l'article apparaît.
+ * Sobre et court (≈ 1,6 s), sans rotation ni rebond.
+ */
 function spinIn() {
   const paper = document.querySelector<HTMLElement>('[data-paper]');
   if (!paper || !html.classList.contains('spin')) return;
-  html.classList.remove('spin');
   lenis.stop();
-  gsap
-    .timeline({
-      onComplete: () => {
-        gsap.set(paper, { clearProps: 'all' });
-        lenis.start();
-        ScrollTrigger.refresh();
-      },
-    })
-    .fromTo(
-      paper,
-      { rotation: -900, scale: 0.04, autoAlpha: 0, transformOrigin: '50% 30vh' },
-      { rotation: 0, scale: 1, autoAlpha: 1, duration: 1.5, ease: 'power3.out' },
-    )
-    .from('.band', { scaleX: 0, transformOrigin: '0 50%', duration: 0.6, ease: 'power2.inOut' }, '-=0.2');
+  const q = (sel: string) => paper.querySelectorAll<HTMLElement>(sel);
+  const fromCenter = 'inset(0% 50% 0% 50%)';
+  const open = 'inset(0% 0% 0% 0%)';
+  const first = document.querySelector<HTMLElement>('[data-page]');
+  const tl = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: () => {
+      gsap.set([...q('.mast__top, .mast__title, .ear, .orn, .sommaire, .band'), first].filter(Boolean), { clearProps: 'all' });
+      lenis.start();
+      ScrollTrigger.refresh();
+    },
+  });
+  gsap.set(q('.mast__top, .sommaire'), { clipPath: fromCenter });
+  gsap.set(q('.mast__title'), { autoAlpha: 0, filter: 'blur(8px)', scale: 1.03 });
+  gsap.set(q('.orn'), { autoAlpha: 0 });
+  gsap.set(q('.ear--l'), { autoAlpha: 0, x: -14 });
+  gsap.set(q('.ear--r'), { autoAlpha: 0, x: 14 });
+  gsap.set(q('.band'), { clipPath: 'inset(0% 100% 0% 0%)' });
+  if (first) gsap.set(first, { autoAlpha: 0, y: 18 });
+  html.classList.remove('spin');
+  tl.to(q('.mast__top'), { clipPath: open, duration: 0.7, ease: 'power2.inOut' }, 0)
+    .to(q('.mast__title'), { autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.9 }, 0.15)
+    .to(q('.orn'), { autoAlpha: 1, duration: 0.5 }, 0.55)
+    .to(q('.ear'), { autoAlpha: 1, x: 0, duration: 0.6 }, 0.5)
+    .to(q('.sommaire'), { clipPath: open, duration: 0.7, ease: 'power2.inOut' }, 0.55)
+    .to(q('.band'), { clipPath: open, duration: 0.6, ease: 'power2.inOut' }, 0.85);
+  if (first) tl.to(first, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.05);
 }
 
 /** Les photos prennent leurs couleurs en arrivant au milieu de l'écran. */
@@ -312,3 +328,26 @@ if (location.hash) {
   const target = document.getElementById(location.hash.slice(1));
   if (target) requestAnimationFrame(() => lenis.scrollTo(target, { immediate: true }));
 }
+
+/* ---------- Le coup de surligneur sur les titres de rubrique ---------- */
+
+// Le trait se dessine de gauche à droite quand le titre arrive à l'écran (voir .hl dans main.css).
+(function highlighter() {
+  const marks = document.querySelectorAll<HTMLElement>('.rubrique .hl');
+  if (!marks.length) return;
+  if (reduce || !('IntersectionObserver' in window)) {
+    marks.forEach((m) => m.classList.add('is-on'));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-on');
+        io.unobserve(e.target);
+      });
+    },
+    { rootMargin: '0px 0px -25% 0px' },
+  );
+  marks.forEach((m) => io.observe(m));
+})();

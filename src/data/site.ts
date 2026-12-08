@@ -17,8 +17,8 @@ export const site = {
 export const rubriques = [
   { id: 'presentation', label: 'Présentation' },
   { id: 'une', label: 'À la une' },
-  { id: 'associatif', label: 'Associatif' },
   { id: 'stages', label: 'Stages' },
+  { id: 'associatif', label: 'Associatif' },
   { id: 'photographie', label: 'Photographie' },
   { id: 'contact', label: 'Contact' },
 ];
