@@ -1527,3 +1527,148 @@ html:not(.js) .hl {
     transition: none;
   }
 }
+
+/* Les logos des rédactions, sous la date de chaque stage : imprimés en noir, en couleur au survol. */
+.chrono__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.chrono__logo {
+  display: block;
+  width: auto;
+  max-width: 140px;
+  height: 30px;
+  object-fit: contain;
+  object-position: left center;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+  transition: filter 0.3s;
+}
+
+.chrono__item:hover .chrono__logo {
+  filter: none;
+}
+
+@media (max-width: 760px) {
+  .chrono__meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chrono__logo {
+    height: 24px;
+  }
+}
+
+/*
+ * Stages, sur grand écran : une frise chronologique qui se lit de gauche à droite.
+ * Un point par stage sur la ligne du temps (plein pour le stage à venir) ; dans chaque colonne,
+ * la date, le logo de la rédaction, le titre, le texte, puis la photo éventuelle.
+ */
+@media (min-width: 1100px) {
+  .chrono {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 48px;
+  }
+
+  .chrono__item,
+  .chrono__item--img {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 30px 22px 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  .chrono__item + .chrono__item {
+    border-left: 1px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+
+  .chrono__item:first-child {
+    padding-left: 0;
+  }
+
+  .chrono__item:last-child {
+    padding-right: 0;
+  }
+
+  .chrono__item::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 22px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .chrono__item:first-child::before {
+    left: 0;
+  }
+
+  .chrono__item--next::before {
+    background: var(--ink);
+  }
+
+  /* La date et le logo occupent la même hauteur partout, pour que les titres s'alignent. */
+  .chrono__meta {
+    gap: 12px;
+    min-height: 74px;
+  }
+
+  .chrono__logo {
+    height: 28px;
+  }
+
+  .chrono__meta .next {
+    margin: 0;
+  }
+
+  .chrono__item > div:not(.chrono__meta) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .chrono__item .block__title {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .chrono__item .col-text,
+  .chrono__item .quote {
+    margin-top: 0;
+    font-size: 15.5px;
+    line-height: 1.55;
+    text-align: left;
+    hyphens: manual;
+  }
+
+  .chrono__img {
+    order: 5;
+    margin-top: 6px;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Le logo d'EIC, prévu pour un fond sombre, a été recoloré pour le papier (blanc → encre, rouge conservé) ;
+   un peu plus grand que les autres car son texte est petit. Il passe en couleur au survol, comme les autres. */
+.chrono__logo--eic {
+  height: 34px;
+}
+
+@media (min-width: 1100px) {
+  .chrono__logo--eic {
+    height: 34px;
+    margin-top: -3px;
+  }
+}

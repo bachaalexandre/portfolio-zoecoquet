@@ -154,14 +154,20 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
         <h2 class="rubrique"><span class="hl">Stages</span></h2>
         <ol class="chrono">
           <li class="chrono__item">
-            <p class="chrono__date">Juin 2022</p>
+            <div class="chrono__meta">
+              <p class="chrono__date">Juin 2022</p>
+              <img class="chrono__logo" src={asset('images/logos/france3-bourgogne.svg')} alt="Logo France 3 Bourgogne-Franche-Comté" loading="lazy" />
+            </div>
             <div>
               <h3 class="block__title">Stage d'observation chez France 3 TV Bourgogne</h3>
               <p class="col-text">Pas de production, mais une initiation au montage vidéo et la participation à la création d'un reportage.</p>
             </div>
           </li>
           <li class="chrono__item chrono__item--img">
-            <p class="chrono__date">Avril 2024</p>
+            <div class="chrono__meta">
+              <p class="chrono__date">Avril 2024</p>
+              <img class="chrono__logo" src={asset('images/logos/franceinfo.svg')} alt="Logo franceinfo" loading="lazy" />
+            </div>
             <div>
               <h3 class="block__title">Stage d'observation à FranceInfo, à la Maison de la radio</h3>
               <p class="col-text">
@@ -172,7 +178,10 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
           </li>
           <li class="chrono__item chrono__item--img">
-            <p class="chrono__date">Mai à août 2026</p>
+            <div class="chrono__meta">
+              <p class="chrono__date">Mai à août 2026</p>
+              <img class="chrono__logo chrono__logo--eic" src={asset('images/logos/eic.webp')} alt="Logo Experience Internship Canada (EIC)" loading="lazy" />
+            </div>
             <div>
               <h3 class="block__title">Journaliste chez EIC, à Montréal</h3>
               <blockquote class="quote quote--sm">
@@ -187,18 +196,24 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
           </li>
           <li class="chrono__item">
-            <p class="chrono__date">Sept. à oct. 2026</p>
+            <div class="chrono__meta">
+              <p class="chrono__date">Sept. à oct. 2026</p>
+              <img class="chrono__logo" src={asset('images/logos/le-parisien.svg')} alt="Logo Le Parisien" loading="lazy" />
+            </div>
             <div>
               <h3 class="block__title">Stagiaire au service international du Parisien</h3>
               <p class="col-text">Sept articles publiés, dont quatre dans l'édition papier. <a href="#une">Les lire à la une</a></p>
             </div>
           </li>
           <li class="chrono__item chrono__item--next">
-            <p class="chrono__date">Janvier 2027</p>
+            <div class="chrono__meta">
+              <p class="chrono__date">Janvier 2027</p>
+              <img class="chrono__logo" src={asset('images/logos/public-senat.svg')} alt="Logo Public Sénat" loading="lazy" />
+            </div>
             <div>
-              <p class="next">À venir…</p>
               <h3 class="block__title">Stage au service politique de Public Sénat</h3>
               <p class="col-text">Un stage pratique en télévision, en pleine période présidentielle.</p>
+              <p class="next">À venir…</p>
             </div>
           </li>
         </ol>
