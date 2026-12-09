@@ -86,6 +86,7 @@ mm.add('(prefers-reduced-motion: reduce)', () => {
 });
 
 grain();
+strips();
 
 /**
  * L'ouverture : la une « sort des presses ». Les filets s'étirent depuis le centre, le titre passe du flou
@@ -123,6 +124,46 @@ function spinIn() {
     .to(q('.sommaire'), { clipPath: open, duration: 0.7, ease: 'power2.inOut' }, 0.55)
     .to(q('.band'), { clipPath: open, duration: 0.6, ease: 'power2.inOut' }, 0.85);
   if (first) tl.to(first, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.05);
+}
+
+/** Séries photo : la bande défile sur place (glisser ou flèches), avec le compteur « Photos 1 à 4 sur 7 ». */
+function strips() {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.serie').forEach((serie) => {
+    const strip = serie.querySelector<HTMLElement>('[data-strip]');
+    const nav = serie.querySelector<HTMLElement>('[data-strip-nav]');
+    const prev = serie.querySelector<HTMLButtonElement>('[data-strip-prev]');
+    const next = serie.querySelector<HTMLButtonElement>('[data-strip-next]');
+    const count = serie.querySelector<HTMLElement>('[data-strip-count]');
+    if (!strip || !nav || !prev || !next || !count) return;
+    const items = Array.from(strip.children) as HTMLElement[];
+    const step = () => {
+      const a = items[0], b = items[1];
+      return a && b ? b.offsetLeft - a.offsetLeft : strip.clientWidth;
+    };
+    const update = () => {
+      const s = step();
+      const visible = Math.max(1, Math.floor((strip.clientWidth + s - (items[0]?.offsetWidth ?? 0) + 2) / s));
+      const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+      const first = atEnd ? Math.max(0, items.length - visible) : Math.min(items.length - 1, Math.round(strip.scrollLeft / s));
+      const last = Math.min(items.length, first + visible);
+      nav.hidden = items.length <= visible;
+      count.textContent =
+        visible > 1 ? `Photos ${first + 1} à ${last} sur ${items.length}` : `Photo ${first + 1} sur ${items.length}`;
+      prev.disabled = strip.scrollLeft <= 2;
+      next.disabled = atEnd;
+    };
+    const go = (dir: number) => {
+      const s = step();
+      const visible = Math.max(1, Math.floor((strip.clientWidth + s - (items[0]?.offsetWidth ?? 0) + 2) / s));
+      strip.scrollBy({ left: dir * s * visible, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    strip.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
 }
 
 /** Les photos prennent leurs couleurs en arrivant au milieu de l'écran. */

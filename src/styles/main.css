@@ -860,11 +860,85 @@ p {
   gap: 4px 16px;
 }
 
+/* La série défile sur place : 4 photos visibles, glisser (doigt, pavé tactile) ou flèches pour voir la suite. */
 .serie__strip {
+  --per: 4;
+  --gap: 16px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+  gap: var(--gap);
   margin: 20px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.serie__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.serie__strip > * {
+  scroll-snap-align: start;
+}
+
+.serie__nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  align-self: center;
+}
+
+.serie__nav[hidden] {
+  display: none;
+}
+
+.serie__count {
+  min-width: 9.5em;
+  white-space: nowrap;
+  font: italic 500 15px/1 var(--serif);
+  color: var(--muted);
+  text-align: center;
+}
+
+.serie__arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: 500 18px/1 var(--serif);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.serie__arrow:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.serie__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .serie__strip {
+    --per: 2;
+  }
+}
+
+/* Téléphone : une photo et le bord de la suivante, pour inviter à glisser. */
+@media (max-width: 560px) {
+  .serie__strip {
+    --per: 1.2;
+    --gap: 12px;
+  }
 }
 
 /* ---------- 06. Coordonnées ---------- */
@@ -1337,10 +1411,6 @@ p {
 }
 
 @media (max-width: 560px) {
-  .serie__strip {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .mini-videos {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1543,13 +1613,6 @@ html:not(.js) .hl {
   height: 30px;
   object-fit: contain;
   object-position: left center;
-  filter: grayscale(1) contrast(1.1);
-  mix-blend-mode: multiply;
-  transition: filter 0.3s;
-}
-
-.chrono__item:hover .chrono__logo {
-  filter: none;
 }
 
 @media (max-width: 760px) {
@@ -1667,8 +1730,103 @@ html:not(.js) .hl {
 }
 
 @media (min-width: 1100px) {
+  /* Plus grand que les autres, mais il occupe la même hauteur pour que les titres restent alignés. */
   .chrono__logo--eic {
     height: 34px;
     margin-top: -3px;
+    margin-bottom: -6px;
+  }
+}
+
+/* ==========================================================================
+   Stages : chronologie de quotidien (grands millésimes, mois, logo, légendes de presse)
+   ========================================================================== */
+
+.chrono__year {
+  margin: 0;
+  font: 900 clamp(40px, 4.4vw, 64px) / 0.9 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+/* L'année à venir, en chiffres évidés. */
+.chrono__year--next {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.chrono__fig {
+  margin: 0;
+}
+
+.chrono__fig figcaption {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ink);
+  font: italic 500 13.5px/1.4 var(--serif);
+  color: var(--ink-2);
+}
+
+@media (min-width: 1100px) {
+  .chrono {
+    border-top: 1px solid var(--ink);
+  }
+
+  .chrono__item,
+  .chrono__item--img {
+    padding-top: 18px;
+    border-top: 0;
+  }
+
+  .chrono__item::before {
+    display: none;
+  }
+
+  .chrono__meta {
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .chrono__meta .chrono__date {
+    align-self: stretch;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+    font-size: 16px;
+  }
+
+  .chrono__meta .chrono__logo {
+    margin-top: 6px;
+  }
+
+  .chrono__fig {
+    order: 5;
+    margin-top: 6px;
+  }
+
+  .chrono__fig .chrono__img {
+    margin-top: 0;
+  }
+}
+
+/* Petit écran : l'année et le mois à gauche, le logo à droite. */
+@media (max-width: 1099px) {
+  .chrono__meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .chrono__year {
+    font-size: 40px;
+  }
+
+  .chrono__meta .chrono__date {
+    grid-column: 1;
+    font-size: 16px;
+  }
+
+  .chrono__meta .chrono__logo {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }

@@ -155,7 +155,8 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
         <ol class="chrono">
           <li class="chrono__item">
             <div class="chrono__meta">
-              <p class="chrono__date">Juin 2022</p>
+              <p class="chrono__year">2022</p>
+              <p class="chrono__date">Juin</p>
               <img class="chrono__logo" src={asset('images/logos/france3-bourgogne.svg')} alt="Logo France 3 Bourgogne-Franche-Comté" loading="lazy" />
             </div>
             <div>
@@ -165,7 +166,8 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
           </li>
           <li class="chrono__item chrono__item--img">
             <div class="chrono__meta">
-              <p class="chrono__date">Avril 2024</p>
+              <p class="chrono__year">2024</p>
+              <p class="chrono__date">Avril</p>
               <img class="chrono__logo" src={asset('images/logos/franceinfo.svg')} alt="Logo franceinfo" loading="lazy" />
             </div>
             <div>
@@ -175,11 +177,15 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
                 le terrain avec un journaliste politique.
               </p>
             </div>
-            <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
+            <figure class="chrono__fig">
+              <span class="chrono__img photo"><img src={asset('images/badge.jpg')} alt="Badge rédacteur du Conseil des ministres au palais de l'Élysée" loading="lazy" /></span>
+              <figcaption>Le badge de rédacteur, au Conseil des ministres, avril 2024.</figcaption>
+            </figure>
           </li>
           <li class="chrono__item chrono__item--img">
             <div class="chrono__meta">
-              <p class="chrono__date">Mai à août 2026</p>
+              <p class="chrono__year">2026</p>
+              <p class="chrono__date">Mai à août</p>
               <img class="chrono__logo chrono__logo--eic" src={asset('images/logos/eic.webp')} alt="Logo Experience Internship Canada (EIC)" loading="lazy" />
             </div>
             <div>
@@ -193,11 +199,15 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
                 Voir le micro-trottoir aux Alouettes
               </button>
             </div>
-            <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
+            <figure class="chrono__fig">
+              <span class="chrono__img photo"><img src={asset('images/montreal.jpg')} alt="Panneau de la rue Saint-Laurent à Montréal" loading="lazy" /></span>
+              <figcaption>Rue Saint-Laurent, Montréal, été 2026.</figcaption>
+            </figure>
           </li>
           <li class="chrono__item">
             <div class="chrono__meta">
-              <p class="chrono__date">Sept. à oct. 2026</p>
+              <p class="chrono__year">2026</p>
+              <p class="chrono__date">Sept. à oct.</p>
               <img class="chrono__logo" src={asset('images/logos/le-parisien.svg')} alt="Logo Le Parisien" loading="lazy" />
             </div>
             <div>
@@ -207,7 +217,8 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
           </li>
           <li class="chrono__item chrono__item--next">
             <div class="chrono__meta">
-              <p class="chrono__date">Janvier 2027</p>
+              <p class="chrono__year chrono__year--next">2027</p>
+              <p class="chrono__date">Janvier</p>
               <img class="chrono__logo" src={asset('images/logos/public-senat.svg')} alt="Logo Public Sénat" loading="lazy" />
             </div>
             <div>
@@ -333,9 +344,14 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
               <div class="serie__head">
                 <h3 class="block__title">{s.title}</h3>
                 <p class="block__date">{s.sub}</p>
+                <div class="serie__nav" data-strip-nav hidden>
+                  <button type="button" class="serie__arrow" data-strip-prev aria-label="Photos précédentes">←</button>
+                  <span class="serie__count" data-strip-count aria-live="polite"></span>
+                  <button type="button" class="serie__arrow" data-strip-next aria-label="Photos suivantes">→</button>
+                </div>
               </div>
-              <div class="serie__strip">
-                {s.photos.slice(0, 3).map((p, i) => (
+              <div class="serie__strip" data-strip data-lenis-prevent-horizontal>
+                {s.photos.map((p, i) => (
                   <button type="button" class="photo-btn" data-lb-open={s.id} data-lb-index={String(i)} aria-label={`Voir la photo : ${p.cap}`}>
                     <span class="photo"><img src={asset(p.src)} alt="" loading="lazy" /></span>
                     <span class="photo-btn__cap">{p.cap}</span>
