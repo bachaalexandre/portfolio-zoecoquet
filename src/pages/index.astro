@@ -23,7 +23,9 @@ const lbItems = (s: (typeof series)[number]) =>
   s.photos.map((p) => ({ src: asset(p.src), alt: p.alt, cap: p.cap, meta: s.meta }));
 const magItems = mags.map((m) => ({ src: asset(m.src), alt: m.alt, cap: m.cap, meta: 'CS Mag' }));
 
-const edition = 'Novembre 2026';
+// Le mois et l'année de l'édition : ceux du jour de la construction, puis remis à jour dans le navigateur (voir le script en bas de page).
+const editionRaw = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const edition = editionRaw.charAt(0).toUpperCase() + editionRaw.slice(1);
 const ticker = Array.from({ length: 12 }, () => 'Édition spéciale');
 const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
 ---
@@ -58,7 +60,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
       </script>
       <!-- Les « oreilles » : les deux encadrés de part et d'autre du titre, comme sur la une d'un quotidien -->
       <div class="mast__head">
-        <p class="ear ear--l"><b>Nº&nbsp;1</b><span>Édition unique</span><span>Paris, {edition.toLowerCase()}</span></p>
+        <p class="ear ear--l"><b>Nº&nbsp;1</b><span>Édition unique</span><span>Paris, <span data-edition="lower">{edition.toLowerCase()}</span></span></p>
         <h1 class="mast__title">
           <span class="orn" aria-hidden="true">❦</span>
           <span class="mast__words">Zoé Coquet</span>
@@ -110,7 +112,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             </p>
           </div>
         </div>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>01</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>01</b></p>
       </section>
 
       <!-- ============ 02 · À LA UNE : LE PARISIEN ============ -->
@@ -146,7 +148,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
         <div class="more-row">
           <button type="button" class="btn btn--ink" data-open="all-articles">Les 7 articles</button>
         </div>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>02</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>02</b></p>
       </section>
 
       <!-- ============ 03 · STAGES ============ -->
@@ -228,7 +230,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             </div>
           </li>
         </ol>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>03</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>03</b></p>
       </section>
 
       <!-- ============ 04 · EXPÉRIENCES ASSOCIATIVES ============ -->
@@ -331,7 +333,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             <button type="button" class="link-btn" data-lb-open={conf.id} data-lb-index="0">Les {conf.photos.length} photos des conférences</button>
           </article>
         </div>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>04</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>04</b></p>
       </section>
 
       <!-- ============ 05 · EXPÉRIENCES PERSONNELLES ============ -->
@@ -362,7 +364,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             </article>
           ))
         }
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>05</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>05</b></p>
       </section>
 
       <!-- ============ 06 · COORDONNÉES ============ -->
@@ -390,7 +392,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
         </div>
         <p class="contact__sign" aria-hidden="true">Zoé Coquet</p>
         <p class="end">Fin de l'édition spéciale</p>
-        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>06</b></p>
+        <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span data-edition>{edition}</span><b>06</b></p>
       </section>
     </main>
   </div>
@@ -399,45 +401,75 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
   <script type="application/json" data-lb-group="mags" set:html={JSON.stringify(magItems)} />
   <script type="application/json" data-lb-group="summer" set:html={JSON.stringify(summerPages())} />
 
+  <script is:inline>
+    (function () {
+      var m = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      var cap = m.charAt(0).toUpperCase() + m.slice(1);
+      document.querySelectorAll('[data-edition]').forEach(function (el) {
+        el.textContent = el.getAttribute('data-edition') === 'lower' ? m : cap;
+      });
+    })();
+  </script>
+
   <!-- ============ Les détails, à la demande ============ -->
   <dialog class="sheet" id="all-articles" aria-labelledby="all-articles-title">
     <div class="sheet__in">
-      <button type="button" class="close" data-close aria-label="Fermer">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
+      <button type="button" class="close sheet__close" data-close aria-label="Fermer">
+        <span aria-hidden="true">Fermer</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
       </button>
-      <h2 class="sheet__title" id="all-articles-title">Les 7 articles au Parisien</h2>
+      <p class="sheet__top" aria-hidden="true"><span>Supplément<span class="sheet__top-x"> · Édition spéciale</span></span></p>
+      <h2 class="rubrique sheet__title" id="all-articles-title"><span class="hl">Les {parisien.items.length} articles au Parisien</span></h2>
+      <p class="sheet__chapo">Stage au service international, septembre et octobre 2026 : {parisien.items.length} articles signés, dont {printed} parus dans l'édition papier.</p>
       <ol class="list">
         {
-          parisien.items.map((a) => (
+          parisien.items.map((a, i) => (
             <li>
               <a href={a.url} target="_blank" rel="noopener">
-                <span class="list__date">{a.date}</span>
-                <span class="list__title">{a.title}</span>
-                <span class="list__chapo">{a.chapo}</span>
-                <span class="list__by">
-                  {a.byline}
-                  {a.print && <span class="tag tag--sm">Édition papier</span>}
+                <span class="list__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="list__body">
+                  <span class="list__date">{a.date}</span>
+                  <span class="list__title"><span>{a.title}</span></span>
+                  <span class="list__chapo">{a.chapo}</span>
+                  <span class="list__by">
+                    {a.byline}
+                    {a.print && <span class="tag tag--sm">Édition papier</span>}
+                  </span>
                 </span>
+                <span class="list__go" aria-hidden="true">↗</span>
               </a>
             </li>
           ))
         }
       </ol>
+      <p class="folio sheet__folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>Supplément</span><b>A</b></p>
     </div>
   </dialog>
 
   <dialog class="sheet" id="full-cv" aria-labelledby="full-cv-title">
     <div class="sheet__in">
-      <button type="button" class="close" data-close aria-label="Fermer">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
+      <button type="button" class="close sheet__close" data-close aria-label="Fermer">
+        <span aria-hidden="true">Fermer</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"></path></svg>
       </button>
-      <h2 class="sheet__title" id="full-cv-title">Le CV complet</h2>
-      <h3 class="sheet__h">Expériences journalistiques</h3>
+      <p class="sheet__top" aria-hidden="true"><span>Supplément<span class="sheet__top-x"> · Édition spéciale</span></span></p>
+      <h2 class="rubrique sheet__title" id="full-cv-title"><span class="hl">Le CV complet</span></h2>
+      <p class="sheet__chapo">Expériences, formation, compétences : tout le parcours de Zoé Coquet.</p>
+      <h3 class="sheet__h"><b>01</b>Expériences journalistiques</h3>
       <ol class="cv">
         {
           experiences.map((x) => (
             <li>
-              <span class="cv__date">{x.date}</span>
+              <span class="cv__side">
+                <span class="cv__date">{x.date}</span>
+                {
+                  x.logo ? (
+                    <img class:list={['cv__logo', { 'cv__logo--eic': x.logo === 'eic.webp' }]} src={asset(`images/logos/${x.logo}`)} alt={`Logo ${x.org}`} loading="lazy" />
+                  ) : (
+                    <span class="cv__mark">{x.org}</span>
+                  )
+                }
+              </span>
               <span class="cv__org">{x.org}</span>
               <span class="cv__role">{x.role}</span>
               <span class="cv__text">{x.text}</span>
@@ -445,9 +477,9 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
           ))
         }
       </ol>
-      <h3 class="sheet__h">Parcours académique</h3>
+      <h3 class="sheet__h"><b>02</b>Parcours académique</h3>
       <ol class="cv cv--compact">{education.map((e) => <li><span class="cv__date">{e.date}</span><span class="cv__org">{e.title}</span></li>)}</ol>
-      <h3 class="sheet__h">Compétences</h3>
+      <h3 class="sheet__h"><b>03</b>Compétences</h3>
       <dl class="skills">
         {
           skills.map((s) => (
@@ -458,13 +490,14 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
           ))
         }
       </dl>
-      <h3 class="sheet__h">À côté des études</h3>
+      <h3 class="sheet__h"><b>04</b>À côté des études</h3>
       <ol class="cv cv--compact">{jobs.map((j) => <li><span class="cv__date">{j.date}</span><span class="cv__org">{j.title}</span></li>)}</ol>
-      <h3 class="sheet__h">Centres d'intérêt</h3>
+      <h3 class="sheet__h"><b>05</b>Centres d'intérêt</h3>
       <p class="sheet__p">{interests}</p>
       <div class="actions">
         <a class="btn btn--ink" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV (PDF)</a>
       </div>
+      <p class="folio sheet__folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>Supplément</span><b>B</b></p>
     </div>
   </dialog>
 
