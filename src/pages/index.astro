@@ -369,13 +369,17 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
       <section id="contact" class="page" data-page="contact">
         <h2 class="rubrique"><span class="hl">Coordonnées</span></h2>
         <div class="contact">
-          <div>
-            <p class="contact__label">Écrire</p>
-            <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
-            <p class="contact__label">Instagram pro</p>
-            <a class="contact__insta" href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a>
+          <div class="contact__text">
+            <h3 class="headline">Un stage, une collaboration, un sujet&nbsp;? Écrivez-lui.</h3>
+            <p class="col-text lead-text">
+              Pour une proposition ou pour réagir à un article, le plus simple est de lui écrire à{' '}
+              <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>. Ses photographies sont publiées sur
+              Instagram, <a class="contact__mail" href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a>,
+              et son parcours complet se trouve dans son CV.
+            </p>
             <div class="actions">
-              <a class="btn btn--ink" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV</a>
+              <a class="btn btn--ink" href={`mailto:${site.email}`}>Écrire un courriel</a>
+              <a class="btn btn--line" href={asset(site.cv)} download="CV-Zoe-Coquet.pdf">Télécharger le CV</a>
               <button type="button" class="btn btn--line" data-open="full-cv">Le CV complet</button>
             </div>
           </div>
@@ -384,6 +388,7 @@ const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'nu
             <ul class="plain">{education.slice(0, 3).map((e) => <li>{e.title} <em>{e.date}</em></li>)}</ul>
           </div>
         </div>
+        <p class="contact__sign" aria-hidden="true">Zoé Coquet</p>
         <p class="end">Fin de l'édition spéciale</p>
         <p class="folio"><span>Zoé Coquet</span><i aria-hidden="true"></i><span>{edition}</span><b>06</b></p>
       </section>
