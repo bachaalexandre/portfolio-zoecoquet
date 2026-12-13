@@ -435,6 +435,17 @@ p {
   font: italic 800 clamp(34px, 4vw, 58px) / 1.05 var(--serif);
 }
 
+.subhead--logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.subhead__logo {
+  height: 34px;
+  width: auto;
+}
+
 .subhead {
   margin-top: 18px;
   font: 600 19px/1.4 var(--serif);
